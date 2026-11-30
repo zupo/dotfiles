@@ -198,7 +198,7 @@ in
       }) plugins;
       plugins = lib.mapAttrs' (name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }) plugins;
 
-      model = "gpt-6-astra";
+      model = "gpt-6.2-astra";
       model_reasoning_effort = "medium";
 
       sandbox_workspace_write = {
