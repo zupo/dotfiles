@@ -113,6 +113,7 @@ def main():
         print(f"Resets: {reset:%A, %d %B at %H:%M %Z}")
         print(f"Updated: {updated:%H:%M %Z}")
     print("---")
+    print(f"{provider} Resets | href=https://{provider.lower()}-resets.com/")
     print("Refresh | refresh=true")
 
 
