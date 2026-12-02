@@ -45,6 +45,7 @@
     let
       # Common modules that can be imported by any system
       commonModules = {
+        niteoSkills = import ./common/niteo-skills.nix;
         ai = args: import ./common/ai.nix (args // { inherit hakuto passlet; });
         gitconfig = import ./common/gitconfig.nix;
         tools = import ./common/tools.nix;

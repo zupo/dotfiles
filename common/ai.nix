@@ -78,6 +78,8 @@ let
     // niteo-agents.lib.toCodexMcp pkgs (builtins.removeAttrs personalMcpServers [ "slack" ]);
 in
 {
+  imports = [ (import ./niteo-skills.nix { inherit niteo-agents lib; }) ];
+
   # Pin reasoning effort to high. The `effortLevel` setting is ignored on Opus
   # 4.7/4.8 — they ship a "launch-effort pin" that starts at `high` and only
   # clears when you touch `/effort` interactively. This env var is read first
