@@ -4,7 +4,6 @@
   niteo-agents,
   llm-agents,
   pkgs,
-  pkgsUnstable,
   lib,
   ...
 }:
@@ -21,18 +20,6 @@ let
     hakuto = hakuto.outPath;
     passlet = passlet.outPath;
   };
-
-  rtkHooks = agent: [
-    {
-      matcher = "Bash";
-      hooks = [
-        {
-          type = "command";
-          command = "${pkgsUnstable.rtk}/bin/rtk hook ${agent}";
-        }
-      ];
-    }
-  ];
 
   # Personal MCPs can be added here
   personalMcpServers = {
@@ -135,7 +122,6 @@ in
           # An allow rule skips the auto-mode classifier, which refuses every
           # force push; GitHub's branch protection keeps main safe.
           "Bash(git push:*)"
-          "Bash(rtk git push:*)"
 
           "WebFetch(domain:*)"
         ];
@@ -152,9 +138,6 @@ in
       # EACCES. Change them here, not in the TUI.
 
       hooks = {
-        # Compress Bash output through rtk before it reaches the context window
-        PreToolUse = rtkHooks "claude";
-
         # Rex's agent hook: tells Claude it runs inside Rex and in which
         # session/terminal. `rex skill setup` cannot write it here itself as
         # settings.json is a read-only store symlink, so it is declared by hand,
@@ -203,22 +186,7 @@ in
       model = "gpt-6.2-astra";
       model_reasoning_effort = "medium";
 
-      sandbox_workspace_write = {
-        network_access = true;
-        # rtk records command history in its own SQLite store, which lives
-        # outside the workspace. Without this the hook still rewrites commands
-        # but every one of them fails to record (SQLITE_CANTOPEN).
-        writable_roots = [
-          "${config.home.homeDirectory}/Library/Application Support/rtk"
-        ];
-      };
-
-      # Compress shell output through rtk before it reaches the context window.
-      # Declared inline here rather than in hooks.json so that the trust codex
-      # records for it (`[hooks.state.*]`, written to this same file) lives in
-      # one place. Codex skips new or changed hooks until trusted with `/hooks`.
-      hooks.PreToolUse = rtkHooks "codex";
-
+      sandbox_workspace_write.network_access = true;
       sandbox_mode = "workspace-write";
       approval_policy = "on-request";
       approvals_reviewer = "auto_review";

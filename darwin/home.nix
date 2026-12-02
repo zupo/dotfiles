@@ -29,7 +29,6 @@
     (commonModules.ai {
       inherit
         pkgs
-        pkgsUnstable
         niteo-agents
         llm-agents
         lib

@@ -49,14 +49,6 @@ GitHub: [zupo](https://github.com/zupo). Invokes Claude or Codex from the nix-da
 - Marbe Ralozo: `marbeann`.
 - Tom Lazenby: `TomLazenby`, Mayet CEO.
 
-## RTK
-
-Bash calls are transparently rewritten through `rtk`, a proxy that compresses command output to save context. You do not need to invoke it yourself for ordinary commands - the hook handles it.
-
-- `rtk proxy <cmd>`: run a command unfiltered when compression may be hiding useful output.
-- `rtk gain`: token savings so far. `rtk discover`: missed opportunities.
-- Only shell commands go through rtk. The agent's file read, edit, and search tools are unaffected.
-
 ## Rex
 
 This context is used on zbook and cruncher. At the start of each session, run `uname -s` and `hostname` to identify the host: zbook reports `Darwin` and hostname `zbook` or `zbook.local`; cruncher reports `Linux` and hostname `cruncher`. Apply the rules for the host running the agent, not the machine displaying the terminal.

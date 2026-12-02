@@ -122,7 +122,7 @@ Related: https://github.com/LnL7/nix-darwin/issues/193
 
 ### Agent instructions
 
-Claude Code and Codex receive the same personal instructions, RTK guidance, speed preference, and general team rules from one shared context. Home Manager writes it to their required global files, `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. Both use the same plugin source declarations and RTK hook definition. MCP servers share one source with a Codex format adapter; Slack remains Claude-only because its OAuth client uses Claude’s callback.
+Claude Code and Codex receive the same personal instructions, speed preference, and general team rules from one shared context. Home Manager writes it to their required global files, `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. Both use the same plugin source declarations. MCP servers share one source with a Codex format adapter; Slack remains Claude-only because its OAuth client uses Claude’s callback.
 
 `common/niteo-skills.nix` installs all skills from the pinned `niteo-agents` input globally for both agents, preserving personal skills. Claude also gets the path-scoped rules, while general conventions and tooling remain in the shared context. Projects using the shared `setup-skills.sh` helper skip all project-pinned team skills when the global Niteo installation is present, including skills missing globally. Projects install their pinned skills only when there is no global Niteo installation. Apply with `nixre` and start new agent sessions. The module is exported as `lib.niteoSkills` for other Home Manager configurations, including cruncher, whose separate agent configuration must import it to receive all skills.
 
