@@ -88,6 +88,18 @@
     '';
   };
 
+  # The Cachix token must stay out of the world-readable Nix store, so the
+  # netrc that `nix.settings.netrc-file` points at is written on activation.
+  home.activation.cachixNetrc = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    (
+      umask 077
+      . ${config.home.homeDirectory}/work/dotfiles/.secrets.env
+      mkdir -p ${config.home.homeDirectory}/.config/nix
+      echo "machine niteo.cachix.org password $CACHIX_AUTH_TOKEN" \
+        > ${config.home.homeDirectory}/.config/nix/netrc
+    )
+  '';
+
   # Additional Darwin-specific zsh configuration
   programs.zsh = {
     sessionVariables = {

@@ -54,7 +54,6 @@ They are used for configuring several of my environments:
 ```
 $ git clone https://github.com/zupo/dotfiles.git ~/work/dotfiles
 $ ln -sv ~/work/dotfiles/vscode ~/Library/Application\ Support/Code/User
-$ echo 'machine niteo.cachix.org password <CACHIX AUTH TOKEN>' >> ~/.config/nix/netrc
 ```
 
 1. Create secret files in the `dotfiles` directory:
@@ -64,6 +63,8 @@ $ echo 'machine niteo.cachix.org password <CACHIX AUTH TOKEN>' >> ~/.config/nix/
    export OPENAI_API_KEY="sk-proj-..."
    export CACHIX_AUTH_TOKEN="..."
    ```
+
+   `nixre` writes `CACHIX_AUTH_TOKEN` to `~/.config/nix/netrc`, which gives Nix access to the private `niteo.cachix.org` cache. It fails if the file or the token is missing.
 
 1. `nix-channel`s are implicit and bad, so I remove them and instead use flakes to pin to exact nixpkgs commit hashes:
 
