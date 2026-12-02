@@ -124,6 +124,7 @@
   # Personalization
   system.primaryUser = "zupo";
   networking.hostName = "zbook";
+  networking.computerName = "zbook";
   system.defaults.dock.autohide = true;
   system.defaults.dock.orientation = "right";
   system.defaults.dock.tilesize = 35;
