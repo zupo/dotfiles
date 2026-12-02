@@ -1,6 +1,4 @@
 {
-  config,
-  lib,
   pkgs,
   pkgsUnstable,
   ...
@@ -55,31 +53,6 @@
   ];
   nix.settings.netrc-file = "/Users/zupo/.config/nix/netrc";
 
-  # Native ARM Linux builds and nested KVM for NixOS integration tests (M3+).
-  nix.linux-builder = {
-    enable = false;
-    ephemeral = true;
-    maxJobs = 4;
-    supportedFeatures = [
-      "kvm"
-      "nixos-test"
-      "benchmark"
-      "big-parallel"
-    ];
-  };
-
-  # Migration to 25.05, remove after clean reinstall
-  ids.gids.nixbld = 350;
-
-  # Enable logging for the linux builder. Only while the builder is on: on its
-  # own this would define a daemon with no program, which launchd rejects.
-  launchd.daemons.linux-builder = lib.mkIf config.nix.linux-builder.enable {
-    serviceConfig = {
-      StandardOutPath = "/var/log/darwin-builder.log";
-      StandardErrorPath = "/var/log/darwin-builder.log";
-    };
-  };
-
   # Increase file descriptor limits
   launchd.daemons.limit-maxfiles = {
     command = "launchctl limit maxfiles 65536 524288";
@@ -94,7 +67,7 @@
 
   # Used for backwards compatibility, please read the changelog before changing.
   # $ darwin-rebuild changelog
-  system.stateVersion = 4;
+  system.stateVersion = 5;
 
   # The platform the configuration will be used on.
   nixpkgs.hostPlatform = "aarch64-darwin";

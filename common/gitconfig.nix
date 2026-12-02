@@ -6,9 +6,6 @@ _: {
 
   programs.git = {
     enable = true;
-    attributes = [
-      "*.bmml binary" # Prevent XML diffs for Balsamiq Mockups files
-    ];
     ignores = [
       # Packages: it's better to unpack these files and commit the raw source
       # git has its own built in compression methods
@@ -27,13 +24,6 @@ _: {
       "ehthumbs.db"
       "Icon\r"
       "Thumbs.db"
-
-      # Sublime
-      "sublime/*.cache"
-      "sublime/oscrypto-ca-bundle.crt"
-      "sublime/Package Control.last-run"
-      "sublime/Package Control.merged-ca-bundle"
-      "sublime/Package Control.user-ca-bundle"
 
       # VS Code
       "vscode/History/"
