@@ -186,10 +186,6 @@
         StrictHostKeyChecking = "no";
         UserKnownHostsFile = "/dev/null";
       };
-      "desktop" = {
-        HostName = "192.168.65.8";
-        ForwardAgent = true;
-      };
       "sandbox-zupo" = {
         ControlMaster = "auto";
         ControlPersist = "10m";
