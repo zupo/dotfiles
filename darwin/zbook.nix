@@ -32,6 +32,12 @@
   # Save disk space
   nix.optimise.automatic = true;
 
+  # Keep Finder from processing filesystem events during Nix builds.
+  system.activationScripts.postActivation.text = ''
+    mkdir -p /nix/.fseventsd
+    touch /nix/.fseventsd/ignore
+  '';
+
   # Longer log output on errors
   nix.settings.log-lines = 25;
 
