@@ -1,6 +1,5 @@
 {
   hakuto,
-  passlet,
   niteo-agents,
   llm-agents,
   pkgs,
@@ -18,7 +17,6 @@ let
 
   plugins = {
     hakuto = hakuto.outPath;
-    passlet = passlet.outPath;
   };
 
   # Personal MCPs can be added here

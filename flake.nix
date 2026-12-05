@@ -20,7 +20,7 @@
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    passlet.url = "github:ParetoSecurity/passlet/v0.12.1";
+    passlet.url = "github:ParetoSecurity/passlet/v0.13.0";
     passlet.inputs.nixpkgs.follows = "nixpkgs";
 
     # Shared Claude Code configuration for Niteo
@@ -46,7 +46,7 @@
       # Common modules that can be imported by any system
       commonModules = {
         niteoSkills = import ./common/niteo-skills.nix;
-        ai = args: import ./common/ai.nix (args // { inherit hakuto passlet; });
+        ai = args: import ./common/ai.nix (args // { inherit hakuto; });
         gitconfig = import ./common/gitconfig.nix;
         tools = import ./common/tools.nix;
         direnv = import ./common/direnv.nix;
