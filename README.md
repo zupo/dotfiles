@@ -38,6 +38,7 @@ They are used for configuring several of my environments:
 - Claude Code config is shared from `teamniteo/agents` repo via the `niteo-agents` flake input; personal overrides go in `common/ai.nix`
 - Codex is configured alongside Claude Code in `common/ai.nix`: it gets the same personal context (as `AGENTS.md`) and the same MCP servers, translated into codex's `config.toml` keys
 - Codex needs a writable `config.toml` (directory trust, `features enable`, `/model`), so Nix generates it and an activation script installs a real file instead of a store symlink, carrying codex's own `[projects]` trust entries across rebuilds
+- Home Manager keeps the managed Codex daemon on the same version as the CLI. A version change can interrupt active Codex sessions during a rebuild.
 - No imperative changes — everything is declarative through Nix
 
 

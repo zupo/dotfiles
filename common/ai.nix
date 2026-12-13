@@ -195,7 +195,7 @@ in
       }) plugins;
       plugins = lib.mapAttrs' (name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }) plugins;
 
-      model = "gpt-6.2-astra";
+      model = "gpt-6.3-astra";
       model_reasoning_effort = "medium";
 
       sandbox_workspace_write.network_access = true;
@@ -265,6 +265,22 @@ in
     run ${pkgs.python3}/bin/python3 ${./codex-config-merge.py} \
       ${config.home.file.".codex/config.toml".source} \
       ${config.home.homeDirectory}/.codex/config.toml
+  '';
+
+  home.activation.codexDaemon = lib.hm.dag.entryAfter [ "codexConfig" ] ''
+    codexHome="''${CODEX_HOME:-$HOME/.codex}"
+    managedCodex="$codexHome/packages/app-server-daemon/current/bin/codex"
+    if [[ -x "$managedCodex" ]]; then
+      codex=${agents.codex}/bin/codex
+      if [[ "$("$managedCodex" --version)" != "$("$codex" --version)" ]]; then
+        run "$codex" app-server daemon update --from-cli --yes
+      elif [[ -S "$codexHome/app-server-control/app-server-control.sock" ]]; then
+        versions="$("$codex" app-server daemon version)"
+        if ! ${pkgs.jq}/bin/jq -e '.appServerVersion == .cliVersion' <<< "$versions" >/dev/null; then
+          run "$codex" app-server daemon restart
+        fi
+      fi
+    fi
   '';
 
 }
