@@ -34,7 +34,7 @@ GitHub: [zupo](https://github.com/zupo). Invokes Claude or Codex from the nix-da
 - `muro`: Intramuros, Mayet's on-site AI assistant on managed devices, `mayetrx/muro`. Also the Mac Studio with Muro installed at `muro.intramuros.ai`.
 - `ops`: Niteo operations, `teamniteo/ops`. In Mayet context, distinguish it from `mayetrx/ops`.
 - `pareto`: Pareto Security. [Free apps](https://paretosecurity.com/apps/) find and fix device security gaps: `ParetoSecurity/pareto-mac` for macOS, `ParetoSecurity/agent` for Linux and Windows. [Cloud](https://paretosecurity.com/cloud/device-monitoring/) proves compliance without invading privacy, dashboard `teamniteo/pareto-cloud`. Website repository for both: `teamniteo/site-paretosecurity`.
-- `passlet`: Scoped, short-lived GitHub credentials for agents, `ParetoSecurity/passlet`. Website: [passlet.dev](https://passlet.dev/), repository `teamniteo/site-passlet`.
+- `passlet`: Scoped, short-lived GitHub and Cloudflare credentials for agents, `ParetoSecurity/passlet`. Website: [passlet.dev](https://passlet.dev/), repository `teamniteo/site-passlet`.
 - `scrooge`: Niteo hours, salaries, allowances, and profit sharing, `teamniteo/scrooge`.
 - `trak`: TrialTrack, clinical trials project management software, `mayetrx/trak`, website `mayetrx/site-trialtrack`.
 - `vend`: VendorVigilance, clinical trials vendor management software, `mayetrx/vend`, website `mayetrx/site-vendorvigilance`.
