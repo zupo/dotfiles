@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  options,
   pkgsUnstable,
   commonModules,
   niteo-agents,
@@ -9,6 +10,12 @@
   passlet,
   ...
 }:
+let
+  passletPlugin = {
+    passlet-dev = "${passlet}/plugins/passlet-dev";
+  };
+  namedPlugins = options.programs.claude-code.plugins.type.check passletPlugin;
+in
 {
   home.homeDirectory = lib.mkForce "/Users/zupo";
   home.stateVersion = "23.11";
@@ -48,10 +55,15 @@
 
   programs.passlet = {
     enable = true;
-    plugins.claude-code.enable = true;
+    plugins.claude-code.enable = !namedPlugins;
     plugins.codex.enable = true;
     service.sshAgentSocket = "/Users/zupo/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh";
     service.tailscale = true;
+  };
+
+  programs.claude-code = lib.mkIf namedPlugins {
+    marketplaces.passlet = passlet.outPath;
+    plugins = passletPlugin;
   };
 
   launchd.agents = {

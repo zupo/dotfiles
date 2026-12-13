@@ -6,7 +6,7 @@
   lib,
   ...
 }:
-{ config, ... }:
+{ config, options, ... }:
 let
   agents = llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 
@@ -95,7 +95,11 @@ in
   programs.claude-code = {
     enable = true;
     package = agents.claude-code;
-    plugins = builtins.attrValues plugins;
+    plugins =
+      if options.programs.claude-code.plugins.type.check plugins then
+        plugins
+      else
+        builtins.attrValues plugins;
 
     # Get team MCPs from teamniteo/agents, plus personal ones
     inherit mcpServers;
