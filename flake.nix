@@ -7,17 +7,17 @@
       flake = false;
     };
 
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # The nixpkgs llm-agents locks, so its codex and claude-code come from
     # cache.numtide.com rather than a second nixpkgs or a local compile.
     nixpkgs-unstable.follows = "llm-agents/nixpkgs";
 
     # Darwin support
-    nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+    nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.11";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
     # Home Manager
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     passlet.url = "github:ParetoSecurity/passlet/v0.15.0";
