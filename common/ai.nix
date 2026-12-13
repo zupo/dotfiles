@@ -48,6 +48,16 @@ let
       };
     };
 
+  }
+  // lib.optionalAttrs (lib.versionAtLeast pkgs.python3Packages.mcp.version "2") {
+    # ImageSorcery uses FastMCP 2, which requires the MCP 1.x SDK.
+    imagesorcery-mcp.command = lib.getExe (
+      (niteo-agents.lib.mcpPackages pkgs).imagesorcery-mcp.override {
+        fastmcp = (niteo-agents.lib.mcpPackages pkgs).fastmcp.override {
+          mcp = pkgs.python3Packages.mcp_1;
+        };
+      }
+    );
   };
 
   mcpServers = niteo-agents.lib.mcpServers pkgs // personalMcpServers;
