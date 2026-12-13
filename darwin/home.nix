@@ -131,7 +131,6 @@ in
     # Additional Mac-specific aliases
     shellAliases = {
       subl = "code";
-      nixre = "sudo darwin-rebuild switch --flake ~/work/dotfiles#zbook";
       nixgc = "nix-collect-garbage --delete-older-than 30d";
       nixcfg = "code ~/work/dotfiles/flake.nix";
       yt-dlp-lowres = "yt-dlp -S res:720";
@@ -141,6 +140,11 @@ in
     initContent = ''
       # Source secrets if available
       [[ -f ~/work/dotfiles/.secrets.env ]] && source ~/work/dotfiles/.secrets.env
+
+      function nixre {
+        sudo darwin-rebuild switch --flake ~/work/dotfiles#zbook "$@" &&
+          cachix push niteo "$(readlink /run/current-system)"
+      }
 
       function edithosts {
          sudo vim /etc/hosts && echo "* Successfully edited /etc/hosts"
