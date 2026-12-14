@@ -17,6 +17,7 @@ local function run(pinSessions)
       {window_id='dotfiles-second', label='Fix aliases'},
     }},
   }
+  if pinSessions then table.remove(sessions, 2) end
   local byId = {}
   for _, session in ipairs(sessions) do byId[session.session_id] = session end
   local title, events, writes = '⠋ Working | zupo', {}, 0
@@ -33,6 +34,15 @@ local function run(pinSessions)
         return {sessions=result}
       end
       writes = writes+1
+      if method=='session.create' then
+        local window = args.initial_windows[1]
+        local created = {session_id=args.label, label=args.label, cwd=window.layout.block.options.cwd,
+          windows={{window_id=args.label..'-first', label=window.window_label}}}
+        sessions[#sessions+1] = created
+        byId[created.session_id] = created
+        events.session_created(nil, {session={session_id=created.session_id}})
+        return {session_id=created.session_id}
+      end
       if method=='session.set_window_label' then
         for _, w in ipairs(byId[args.session_id].windows) do
           if w.window_id==args.window_id then w.label=args.label; return true end
@@ -67,6 +77,7 @@ local function run(pinSessions)
     assert(sessions[1].session_id=='dotfiles')
     assert(sessions[2].session_id=='socials')
     assert(sessions[3].session_id=='support')
+    assert(byId.support.cwd==os.getenv('HOME')..'/work/pareto-cloud')
     for _, id in ipairs({'dotfiles','socials','support'}) do
       assert(byId[id].windows[1].label==id)
       assert(byId[id].label==id)
@@ -95,6 +106,7 @@ local function run(pinSessions)
     local pinned = table.remove(sessions,1)
     sessions[#sessions+1] = pinned
     dofile(script)
+    assert(#sessions==4)
     assert(sessions[1].session_id=='dotfiles')
     assert(byId.dotfiles.label=='Fix aliases')
   end

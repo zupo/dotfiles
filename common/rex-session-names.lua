@@ -1,4 +1,5 @@
 local pinnedNames = rex.args.pinSessions and { "dotfiles", "socials", "support" } or {}
+local pinnedDirectories = { dotfiles = "work/dotfiles", socials = "work/socials", support = "work/pareto-cloud" }
 
 local pinnedSessions = {}
 
@@ -104,4 +105,22 @@ local sessions, err = rex.call("session.list")
 assert(sessions, err)
 for _, session in ipairs(sessions.sessions) do
   attach(session.session_id)
+end
+
+for _, name in ipairs(pinnedNames) do
+  local open = false
+  for _, pinned in pairs(pinnedSessions) do open = open or pinned == name end
+  if not open then
+    local result, createErr = rex.call("session.create", {
+      label = name,
+      initial_windows = {{
+        window_label = name,
+        layout = {block = {
+          flavor = "com.superlogical.terminal.shell",
+          options = {cwd = os.getenv("HOME") .. "/" .. pinnedDirectories[name]},
+        }},
+      }},
+    })
+    if not result then rex.log(createErr) end
+  end
 end
