@@ -13,7 +13,7 @@ in
 {
   home.packages = [ (pkgs.callPackage ./hopsesh.nix { }) ];
 
-  home.file = lib.mkIf pkgs.stdenv.isDarwin (
+  home.file = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     builtins.listToAttrs (
       lib.concatMap
         (
@@ -44,7 +44,7 @@ in
         original = "off";
         sync_code = false;
         update_check = "off";
-        peer.receive = !pkgs.stdenv.isDarwin;
+        peer.receive = !pkgs.stdenv.hostPlatform.isDarwin;
         hosts =
           map
             (name: {
