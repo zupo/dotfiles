@@ -51,14 +51,14 @@
     let
       # Common modules that can be imported by any system
       commonModules = {
-        niteoSkills = import ./common/niteo-skills.nix;
-        ai = args: import ./common/ai.nix (args // { inherit hakuto nix-skills; });
-        gitconfig = import ./common/gitconfig.nix;
-        tools = import ./common/tools.nix;
-        direnv = import ./common/direnv.nix;
-        vim = import ./common/vim.nix;
-        zsh = import ./common/zsh.nix;
-        files = import ./common/files.nix;
+        niteoSkills = ./common/niteo-skills.nix;
+        ai = ./common/ai.nix;
+        gitconfig = ./common/gitconfig.nix;
+        tools = ./common/tools.nix;
+        direnv = ./common/direnv.nix;
+        vim = ./common/vim.nix;
+        zsh = ./common/zsh.nix;
+        files = ./common/files.nix;
       };
 
       # Helper function to create pkgsUnstable for any system
@@ -73,7 +73,6 @@
     {
       # macOS configuration
       darwinConfigurations."zbook" = nix-darwin.lib.darwinSystem {
-        specialArgs.pkgsUnstable = mkPkgsUnstable "aarch64-darwin";
         modules = [
           ./darwin/zbook.nix
           home-manager.darwinModules.home-manager
@@ -86,8 +85,10 @@
               pkgsUnstable = mkPkgsUnstable "aarch64-darwin";
               inherit
                 commonModules
-                niteo-agents
+                hakuto
                 llm-agents
+                niteo-agents
+                nix-skills
                 passlet
                 ;
             };

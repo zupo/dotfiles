@@ -1,13 +1,13 @@
 {
+  config,
   hakuto,
-  nix-skills,
-  niteo-agents,
-  llm-agents,
-  pkgs,
   lib,
+  llm-agents,
+  niteo-agents,
+  nix-skills,
+  pkgs,
   ...
 }:
-{ config, options, ... }:
 let
   agents = llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 
@@ -104,7 +104,7 @@ let
     // niteo-agents.lib.toCodexMcp pkgs (builtins.removeAttrs personalMcpServers [ "slack" ]);
 in
 {
-  imports = [ (import ./niteo-skills.nix { inherit niteo-agents lib; }) ];
+  imports = [ ./niteo-skills.nix ];
 
   # Pin reasoning effort to high. The `effortLevel` setting is ignored on Opus
   # 4.7/4.8 — they ship a "launch-effort pin" that starts at `high` and only
@@ -143,11 +143,7 @@ in
   programs.claude-code = {
     enable = true;
     package = agents.claude-code;
-    plugins =
-      if options.programs.claude-code.plugins.type.check plugins then
-        plugins
-      else
-        builtins.attrValues plugins;
+    inherit plugins;
 
     # Get team MCPs from teamniteo/agents, plus personal ones
     inherit mcpServers;

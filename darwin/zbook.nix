@@ -1,12 +1,14 @@
 {
   pkgs,
-  pkgsUnstable,
   ...
 }:
 {
 
   # Use nix from pinned nixpkgs
-  nix.settings.trusted-users = [ "@admin zupo" ];
+  nix.settings.trusted-users = [
+    "@admin"
+    "zupo"
+  ];
   nix.package = pkgs.nix;
 
   # Using flakes instead of channels

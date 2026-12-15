@@ -2,11 +2,8 @@
   config,
   pkgs,
   lib,
-  options,
   pkgsUnstable,
   commonModules,
-  niteo-agents,
-  llm-agents,
   passlet,
   ...
 }:
@@ -14,10 +11,6 @@ let
   chromeHost = pkgs.writeShellScript "pi-chrome" ''
     exec ${pkgs.python3}/bin/python3 -I ${./pi-chrome/host.py}
   '';
-  passletPlugin = {
-    passlet-dev = "${passlet}/plugins/passlet-dev";
-  };
-  namedPlugins = options.programs.claude-code.plugins.type.check passletPlugin;
 in
 {
   home.homeDirectory = lib.mkForce "/Users/zupo";
@@ -36,22 +29,13 @@ in
 
   imports = [
     passlet.homeManagerModules.default
-    (commonModules.ai {
-      inherit
-        pkgs
-        niteo-agents
-        llm-agents
-        lib
-        ;
-    })
+    commonModules.ai
     commonModules.direnv
     commonModules.files
     commonModules.gitconfig
+    commonModules.tools
     commonModules.vim
     commonModules.zsh
-    (commonModules.tools {
-      inherit pkgs pkgsUnstable;
-    })
   ];
 
   programs.pi-coding-agent.settings.extensions = lib.mkBefore [ "${./pi-chrome/pi-chrome.ts}" ];
@@ -69,15 +53,15 @@ in
 
   programs.passlet = {
     enable = true;
-    plugins.claude-code.enable = !namedPlugins;
+    plugins.claude-code.enable = false;
     plugins.codex.enable = true;
     service.sshAgentSocket = "/Users/zupo/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh";
     service.tailscale = true;
   };
 
-  programs.claude-code = lib.mkIf namedPlugins {
+  programs.claude-code = {
     marketplaces.passlet = passlet.outPath;
-    plugins = passletPlugin;
+    plugins.passlet-dev = "${passlet}/plugins/passlet-dev";
   };
 
   launchd.agents = {

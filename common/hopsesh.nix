@@ -24,11 +24,11 @@ let
   };
   archive = archives.${stdenvNoCC.hostPlatform.system};
 in
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "hopsesh";
   version = "0.9.0";
   src = fetchurl {
-    url = "https://github.com/roeehrl/hopsesh/releases/download/v${version}/hopsesh_${version}_${archive.platform}.tar.gz";
+    url = "https://github.com/roeehrl/hopsesh/releases/download/v${finalAttrs.version}/hopsesh_${finalAttrs.version}_${archive.platform}.tar.gz";
     inherit (archive) sha256;
   };
   sourceRoot = ".";
@@ -45,4 +45,4 @@ stdenvNoCC.mkDerivation rec {
     mainProgram = "hopsesh";
     platforms = builtins.attrNames archives;
   };
-}
+})
