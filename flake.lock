@@ -202,16 +202,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797166829,
-        "narHash": "sha256-pEUWYUCPmpT1VvAygyOtc6rlZdGLc08dOYo4qRKXksk=",
+        "lastModified": 1797203081,
+        "narHash": "sha256-btrGo8PTnmUJp9cS8u65ofE2qlRgKQLBlkFoMAdl8IA=",
         "owner": "ParetoSecurity",
         "repo": "passlet",
-        "rev": "76019c4a6d29a4c98fcd016c5763a8a08cb968bc",
+        "rev": "1f7b2eb5b28752855560894a639471adc4086168",
         "type": "github"
       },
       "original": {
         "owner": "ParetoSecurity",
-        "ref": "v0.15.1",
         "repo": "passlet",
         "type": "github"
       }
