@@ -18,6 +18,7 @@ They are used for configuring several of my environments:
   │   ├── direnv.nix
   │   ├── files.nix
   │   ├── gitconfig.nix
+  │   ├── pi-append-system.md      # pi-only system prompt additions (browser tab hygiene)
   │   ├── pi-thinkstation-only.ts  # keeps pi on the local model
   │   ├── tools.nix
   │   ├── vim.nix

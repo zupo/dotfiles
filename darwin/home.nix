@@ -40,6 +40,7 @@ in
 
   programs.pi-coding-agent.settings.extensions = lib.mkBefore [ "${./pi-chrome/pi-chrome.ts}" ];
   home.file.".pi/chrome-extension".source = ./pi-chrome/extension;
+  home.file.".pi/agent/APPEND_SYSTEM.md".source = ../common/pi-append-system.md;
   home.file."Library/Application Support/Google/Chrome/NativeMessagingHosts/dev.pi.local_chrome.json".text =
     builtins.toJSON {
       name = "dev.pi.local_chrome";
