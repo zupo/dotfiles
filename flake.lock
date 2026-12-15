@@ -207,6 +207,22 @@
         "type": "github"
       }
     },
+    "nix-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797348509,
+        "narHash": "sha256-si1u+UXa7AopBxTqKCLqhJ6Rva1aiLpKcHhW6mgKAY4=",
+        "owner": "nixcademy",
+        "repo": "nix-skills",
+        "rev": "e40b84bb3ce3c7992f19bef1006fea4a0d4e9524",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixcademy",
+        "repo": "nix-skills",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796459985,
@@ -298,6 +314,7 @@
         "llm-agents": "llm-agents",
         "niteo-agents": "niteo-agents",
         "nix-darwin": "nix-darwin",
+        "nix-skills": "nix-skills",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": [
           "llm-agents",

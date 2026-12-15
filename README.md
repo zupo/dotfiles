@@ -149,11 +149,11 @@ Hopsesh may convert a conversation to portable history across machine profiles, 
 
 Apply with `nixre` on zbook and a dotfiles-pin update/rebuild on cruncher. Both hosts need their own agent login and Rex, and zbook needs outbound SSH access to cruncher. Hopsesh keeps separate SSH host-key records, so the first transfer may need fingerprint verification. Its configuration is Nix-managed, use neither its installer nor its self-updater. The workflow and research links are in [common/skills/teleport.md](common/skills/teleport.md).
 
-Nix pins the plugin code in `flake.lock`. Claude Code loads Passlet and Hakuto directly from the Nix store through Home Manager's `plugins` option. The built-in Claude plugin follows the pinned Claude package. Claude-only example skills use Claude’s native plugin manager, with their marketplace and enabled state declared in Nix. Their code is not pinned in `flake.lock`.
+Nix pins the plugin code in `flake.lock`. Claude Code loads Passlet, Hakuto and [Nixcademy](https://nix.institute/ai-skills) directly from the Nix store through Home Manager's `plugins` option. The built-in Claude plugin follows the pinned Claude package. Claude-only example skills use Claude’s native plugin manager, with their marketplace and enabled state declared in Nix. Their code is not pinned in `flake.lock`.
 
-Codex's Passlet and Hakuto marketplaces point to the same pinned Nix sources as Claude. Home Manager installs their versioned Codex cache entries as links to the Nix store, so installation, source, and enabled state are all declared in Nix. ChatGPT's account-managed plugins are separate from these repository plugins.
+Codex's Passlet and Hakuto marketplaces point to the same pinned Nix sources as Claude. For Nixcademy, Nix generates Codex plugin and marketplace metadata around the upstream skills and optional MCP server. Home Manager copies Nixcademy from the Nix store into the versioned Codex cache because Codex skips symlinked skill files. ChatGPT's account-managed plugins are separate from these repository plugins.
 
-Update with `nix flake update hakuto passlet`, then run `nixre` and start new agent sessions. No plugin install or upgrade commands are needed for these shared plugins. Update Claude-only example skills through Claude’s plugin manager. Passlet's pin controls both the app package and its plugin source.
+Update with `nix flake update hakuto nix-skills passlet`, then run `nixre` and start new agent sessions. No plugin install or upgrade commands are needed for these shared plugins. Update Claude-only example skills through Claude’s plugin manager. Passlet's pin controls both the app package and its plugin source.
 
 ### Passlet remote access
 

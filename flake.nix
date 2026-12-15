@@ -7,6 +7,11 @@
       flake = false;
     };
 
+    nix-skills = {
+      url = "github:nixcademy/nix-skills";
+      flake = false;
+    };
+
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # The nixpkgs llm-agents locks, so its codex and claude-code come from
     # cache.numtide.com rather than a second nixpkgs or a local compile.
@@ -34,6 +39,7 @@
     {
       self,
       hakuto,
+      nix-skills,
       nixpkgs,
       nixpkgs-unstable,
       nix-darwin,
@@ -46,7 +52,7 @@
       # Common modules that can be imported by any system
       commonModules = {
         niteoSkills = import ./common/niteo-skills.nix;
-        ai = args: import ./common/ai.nix (args // { inherit hakuto; });
+        ai = args: import ./common/ai.nix (args // { inherit hakuto nix-skills; });
         gitconfig = import ./common/gitconfig.nix;
         tools = import ./common/tools.nix;
         direnv = import ./common/direnv.nix;

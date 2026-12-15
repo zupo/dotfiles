@@ -1,5 +1,6 @@
 {
   hakuto,
+  nix-skills,
   niteo-agents,
   llm-agents,
   pkgs,
@@ -17,6 +18,36 @@ let
 
   plugins = {
     hakuto = hakuto.outPath;
+    nix = "${nix-skills}/plugins/nix";
+  };
+
+  # Nixcademy ships only Claude metadata. Keep the skills and MCP config intact.
+  nixManifest = lib.importJSON "${plugins.nix}/.claude-plugin/plugin.json";
+  codexPlugins = plugins // {
+    nix = pkgs.runCommand "nix-skills-${nixManifest.version}" { } ''
+      mkdir -p "$out/.agents/plugins" "$out/.codex-plugin"
+      cp -R ${plugins.nix}/{skills,.mcp.json} "$out/"
+      cat > "$out/.codex-plugin/plugin.json" <<'EOF'
+      ${builtins.toJSON (
+        nixManifest
+        // {
+          skills = "./skills/";
+          mcpServers = "./.mcp.json";
+        }
+      )}
+      EOF
+      cat > "$out/.agents/plugins/marketplace.json" <<'EOF'
+      {
+        "name": "nix",
+        "interface": { "displayName": "Nixcademy" },
+        "plugins": [{
+          "name": "nix",
+          "source": { "source": "local", "path": "." },
+          "category": "Developer Tools"
+        }]
+      }
+      EOF
+    '';
   };
 
   # Personal MCPs can be added here
@@ -97,10 +128,17 @@ in
       lib.nameValuePair ".codex/plugins/cache/${name}/${name}/${manifest.version}" {
         inherit source;
       }
-    ) plugins
+    ) (removeAttrs plugins [ "nix" ])
     // {
       ".codex/config.toml".enable = false;
     };
+
+  # Codex skips symlinked version directories and skill files during discovery.
+  home.activation.codexNixSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    cache="${config.home.homeDirectory}/.codex/plugins/cache/nix/nix/${nixManifest.version}"
+    run mkdir -p "$cache"
+    run ${pkgs.rsync}/bin/rsync -rc --chmod=u+w ${codexPlugins.nix}/ "$cache/"
+  '';
 
   programs.claude-code = {
     enable = true;
@@ -192,8 +230,10 @@ in
       marketplaces = lib.mapAttrs (_: source: {
         source_type = "local";
         inherit source;
-      }) plugins;
-      plugins = lib.mapAttrs' (name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }) plugins;
+      }) codexPlugins;
+      plugins = lib.mapAttrs' (
+        name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }
+      ) codexPlugins;
 
       model = "gpt-6.3-astra";
       model_reasoning_effort = "medium";
