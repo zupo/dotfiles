@@ -11,6 +11,9 @@
   ...
 }:
 let
+  chromeHost = pkgs.writeShellScript "pi-chrome" ''
+    exec ${pkgs.python3}/bin/python3 -I ${./pi-chrome/host.py}
+  '';
   passletPlugin = {
     passlet-dev = "${passlet}/plugins/passlet-dev";
   };
@@ -50,6 +53,17 @@ in
       inherit pkgs pkgsUnstable;
     })
   ];
+
+  programs.pi-coding-agent.settings.extensions = lib.mkBefore [ "${./pi-chrome/pi-chrome.ts}" ];
+  home.file.".pi/chrome-extension".source = ./pi-chrome/extension;
+  home.file."Library/Application Support/Google/Chrome/NativeMessagingHosts/dev.pi.local_chrome.json".text =
+    builtins.toJSON {
+      name = "dev.pi.local_chrome";
+      description = "Pi Local";
+      path = toString chromeHost;
+      type = "stdio";
+      allowed_origins = [ "chrome-extension://phefgelhdhnoicafpofpkeiffnbmjiho/" ];
+    };
 
   home.file.".agents/skills/passlet".source = "${passlet}/plugins/passlet-dev/skills/passlet";
 
