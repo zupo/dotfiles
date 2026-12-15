@@ -1,18 +1,31 @@
 let shared;
 let port;
+let restored;
+
+async function remember() {
+  try {
+    if (shared) await chrome.storage.session.set({ shared });
+    else await chrome.storage.session.remove("shared");
+  } catch (error) {
+    console.error(error.message);
+  }
+}
 
 function stop() {
   if (!shared) return;
   const { id } = shared;
   shared = undefined;
   chrome.action.setBadgeText({ tabId: id, text: "" }).catch(() => {});
+  remember();
 }
 
-function adopt(tab) {
+async function adopt(tab) {
   stop();
-  if (!tab.url || !/^https?:\/\//.test(tab.url)) return;
+  if (!tab.url || !/^https?:\/\//.test(tab.url)) return false;
   shared = { id: tab.id, origin: new URL(tab.url).origin };
-  chrome.action.setBadgeText({ tabId: tab.id, text: "ON" });
+  chrome.action.setBadgeText({ tabId: tab.id, text: "ON" }).catch(() => {});
+  await remember();
+  return true;
 }
 
 chrome.tabs.onRemoved.addListener(id => {
@@ -26,6 +39,22 @@ chrome.tabs.onUpdated.addListener((id, change, tab) => {
 
 // Clicking the action adopts the current tab, as before.
 chrome.action.onClicked.addListener(tab => adopt(tab));
+
+// The MV3 worker is killed while idle and the in-memory `shared` dies with it.
+// Session storage outlives the worker, so restore on wake and verify the tab
+// still exists; the tab may have been closed while the worker slept.
+restored = chrome.storage.session.get("shared").then(async ({ shared: saved }) => {
+  if (!saved) return;
+  let alive = false;
+  try {
+    const tab = await chrome.tabs.get(saved.id);
+    alive = tab.url && new URL(tab.url).origin === saved.origin;
+  } catch {
+    // Tab is gone.
+  }
+  if (alive) shared = saved;
+  else chrome.storage.session.remove("shared").catch(() => {});
+});
 
 function connect() {
   if (port) return;
@@ -45,7 +74,8 @@ function connect() {
   });
   port.onDisconnect.addListener(() => {
     port = undefined;
-    stop();
+    // Keep the shared tab: the port is only the transport to the host. Clearing
+    // the share here dropped the connection on every MV3 port reset.
     if (chrome.runtime.lastError) console.error(chrome.runtime.lastError.message);
     // Covers the MV3 five-minute port reset, browser restarts and host crashes.
     setTimeout(connect, 1000);
@@ -58,6 +88,7 @@ chrome.runtime.onInstalled.addListener(connect);
 chrome.runtime.onStartup.addListener(connect);
 
 async function run(request) {
+  await restored;
   if (request.action === "open") return openTab(request);
   if (!shared) throw new Error("No tab shared yet. Open one with the open action, or click Pi Local in Chrome.");
   return actOnSharedTab(request);
@@ -73,7 +104,10 @@ async function openTab({ url }) {
   if (!/^https?:/.test(target.protocol)) throw new Error("Only http and https URLs.");
   const tab = await chrome.tabs.create({ url: target.href, active: true });
   await waitForComplete(tab.id);
-  adopt(tab);
+  // Adopt from a fresh fetch: the Tab object returned by create() can have an
+  // unset url, which made adopt() bail after stop() had cleared the share.
+  const fresh = await chrome.tabs.get(tab.id);
+  if (!(await adopt(fresh))) throw new Error("Opened " + target.href + " but could not adopt the tab.");
   return { text: "Opened " + target.href };
 }
 
@@ -100,11 +134,17 @@ async function actOnSharedTab(request) {
     await checkTab();
     return { image: image.split(",")[1] };
   }
-  const [frame] = await chrome.scripting.executeScript({
-    target: { tabId: id },
-    func: interact,
-    args: [origin, request],
-  });
+  let frame;
+  try {
+    [frame] = await chrome.scripting.executeScript({
+      target: { tabId: id },
+      func: interact,
+      args: [origin, request],
+    });
+  } catch (error) {
+    stop();
+    throw new Error("The shared tab went away: " + error.message);
+  }
   return frame.result ?? { error: "Page changed. Read the tab again." };
 }
 

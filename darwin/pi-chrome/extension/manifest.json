@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pi Local",
-  "version": "1.1",
+  "version": "1.2",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmEnPUPXLJN7nXEjof8VSGOxpw3gf9CTPr8xjyEFx0SJNydx8E1iUqyFWeFF96qd/tGn9Lcgu9Xyc18IKjPEWX9e7yD61R2IUn6u56YA9B7j5cuPS34Awbgwp5ppDtGTISs10Zhebvs9aVUghrlskLwOos60I440haMl9vzPHjysKuKk0CgOhQprKmJurAnvY9/v09YrkjgCRFy3B0HM2fL14Hrx9yItiFecZWGX4jGcwdz/FBFGhKc21i0Hc8LDmWY57xw6n3rTZd/Zr/rq5k57udOhMSRm46CfuzFuVnIOmjDakV/awbLx5ROG/lsVy/kSGoCa1OsKUWtw7f0ZT5QIDAQAB",
   "action": {
     "default_title": "Adopt this tab for Pi, or stop sharing"
@@ -12,7 +12,8 @@
   "permissions": [
     "activeTab",
     "nativeMessaging",
-    "scripting"
+    "scripting",
+    "storage"
   ],
   "host_permissions": ["http://*/*", "https://*/*"]
 }
