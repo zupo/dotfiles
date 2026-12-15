@@ -46,9 +46,9 @@ They are used for configuring several of my environments:
 
 ## Pi Local for Chrome on zbook
 
-After rebuilding with `nixre`, open `chrome://extensions`, enable Developer mode, choose Load unpacked and select `~/.pi/chrome-extension` with Cmd+Shift+G. Pin Pi Local and restart Pi. Reload the extension after changes.
+After rebuilding with `nixre`, open `chrome://extensions`, enable Developer mode, choose Load unpacked and select `~/.pi/chrome-extension` with Cmd+Shift+G. Pin Pi Local (optional now — the extension connects by itself) and restart Pi. Reload the extension after changes.
 
-Click Pi Local on an HTTP or HTTPS tab to share it. The ON badge marks the shared tab. Ask Pi to use `local_chrome` to read, click, fill, scroll or take a screenshot. Click again to disconnect. Sharing ends when the tab closes or changes origin. Keep the tab visible for screenshots.
+The extension connects to the native host automatically whenever Chrome starts, so Pi can open tabs on its own with the `open` action — no clicking required. Clicking Pi Local on a tab additionally adopts that tab; the ON badge marks it. Ask Pi to use `local_chrome` to open, read, click, fill, scroll or take a screenshot. Sharing ends when the tab closes or changes origin. Keep the tab visible for screenshots.
 
 Chrome starts a native host that listens on a private Unix socket. Any process running as your user can control the shared tab until you disconnect, including other Pi sessions. Browser results enter Pi's conversation and can reach the ThinkStation and local session history. The bridge has no Anthropic dependency. Disable any separate Claude browser connectors in Pi before use.
 

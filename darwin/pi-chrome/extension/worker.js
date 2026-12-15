@@ -1,47 +1,92 @@
 let shared;
+let port;
 
 function stop() {
   if (!shared) return;
-  const { id, port } = shared;
+  const { id } = shared;
   shared = undefined;
-  port.disconnect();
   chrome.action.setBadgeText({ tabId: id, text: "" }).catch(() => {});
 }
 
+function adopt(tab) {
+  stop();
+  if (!tab.url || !/^https?:\/\//.test(tab.url)) return;
+  shared = { id: tab.id, origin: new URL(tab.url).origin };
+  chrome.action.setBadgeText({ tabId: tab.id, text: "ON" });
+}
+
 chrome.tabs.onRemoved.addListener(id => {
-  if (id === shared?.id) stop();
+  if (shared?.id === id) stop();
 });
 
 chrome.tabs.onUpdated.addListener((id, change, tab) => {
-  if (id !== shared?.id || (!change.url && change.status !== "complete")) return;
+  if (shared?.id !== id || (!change.url && change.status !== "complete")) return;
   if (!tab.url || new URL(tab.url).origin !== shared.origin) stop();
 });
 
-chrome.action.onClicked.addListener(tab => {
-  const previous = shared?.id;
-  stop();
-  if (previous === tab.id || !/^https?:\/\//.test(tab.url)) return;
-  const port = chrome.runtime.connectNative("dev.pi.local_chrome");
-  const session = { id: tab.id, origin: new URL(tab.url).origin, port };
-  shared = session;
-  port.onDisconnect.addListener(() => {
-    if (chrome.runtime.lastError) console.error(chrome.runtime.lastError.message);
-    if (shared === session) stop();
-  });
-  chrome.action.setBadgeText({ tabId: tab.id, text: "ON" });
+// Clicking the action adopts the current tab, as before.
+chrome.action.onClicked.addListener(tab => adopt(tab));
+
+function connect() {
+  if (port) return;
+  port = chrome.runtime.connectNative("dev.pi.local_chrome");
   port.onMessage.addListener(async request => {
     let reply;
     try {
-      reply = await run(session, request);
+      reply = await run(request);
     } catch (error) {
       reply = { error: error.message };
     }
-    if (shared === session) port.postMessage(reply);
+    try {
+      port.postMessage(reply);
+    } catch (error) {
+      console.error(error.message);
+    }
   });
-});
+  port.onDisconnect.addListener(() => {
+    port = undefined;
+    stop();
+    if (chrome.runtime.lastError) console.error(chrome.runtime.lastError.message);
+    // Covers the MV3 five-minute port reset, browser restarts and host crashes.
+    setTimeout(connect, 1000);
+  });
+}
 
-async function run(session, request) {
-  const { id, origin } = session;
+// Top-level: runs every time the service worker wakes up.
+connect();
+chrome.runtime.onInstalled.addListener(connect);
+chrome.runtime.onStartup.addListener(connect);
+
+async function run(request) {
+  if (request.action === "open") return openTab(request);
+  if (!shared) throw new Error("No tab shared yet. Open one with the open action, or click Pi Local in Chrome.");
+  return actOnSharedTab(request);
+}
+
+async function openTab({ url }) {
+  let target;
+  try {
+    target = new URL(url);
+  } catch {
+    throw new Error("Invalid URL.");
+  }
+  if (!/^https?:/.test(target.protocol)) throw new Error("Only http and https URLs.");
+  const tab = await chrome.tabs.create({ url: target.href, active: true });
+  await waitForComplete(tab.id);
+  adopt(tab);
+  return { text: "Opened " + target.href };
+}
+
+async function waitForComplete(tabId) {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.status === "complete") return;
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+}
+
+async function actOnSharedTab(request) {
+  const { id, origin } = shared;
   if (request.action === "screenshot") {
     const { windowId } = await chrome.tabs.get(id);
     async function checkTab() {
