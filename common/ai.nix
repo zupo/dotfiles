@@ -255,6 +255,46 @@ in
 
   };
 
+  programs.pi-coding-agent = {
+    enable = true;
+
+    # Pi offers every provider it finds a key for. Hide ours, so it can only
+    # ever run the local model.
+    package = pkgs.writeShellScriptBin "pi" ''
+      unset OPENAI_API_KEY
+      exec ${lib.getExe agents.pi} "$@"
+    '';
+
+    models.providers.thinkstation = {
+      baseUrl = "http://thinkstationpgx-0f71.taile9fc7a.ts.net:11434/v1";
+      api = "openai-completions";
+      # Ollama ignores the key, but Pi lists no model without one.
+      apiKey = "ollama";
+      models = [
+        {
+          id = "qwen4";
+          reasoning = true;
+          input = [
+            "text"
+            "image"
+          ];
+          contextWindow = 262144;
+        }
+      ];
+    };
+
+    settings = {
+      defaultProvider = "thinkstation";
+      defaultModel = "qwen4";
+      enabledModels = [ "thinkstation/qwen4" ];
+
+      # Pi has no setting that limits it to one provider, and offers every one
+      # it finds credentials for. This quits before a request leaves for any
+      # other.
+      extensions = [ "${./pi-thinkstation-only.ts}" ];
+    };
+  };
+
   # Codex writes to config.toml at runtime - directory trust, `features enable`,
   # `/model` - which a read-only /nix/store symlink makes impossible. So Nix
   # generates the content and activation installs it as a real file, carrying
