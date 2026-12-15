@@ -3,9 +3,15 @@
 }:
 
 let
-  flake = builtins.getFlake (toString ./.);
+  # A plain path would copy the whole directory, .secrets.env included, to the
+  # world-readable Nix store. git+file copies only files tracked by Git.
+  flake = builtins.getFlake "git+file://${toString ./.}";
   inherit (flake.inputs) nixpkgs;
-  pkgs = import nixpkgs { inherit system; };
+  pkgs = import nixpkgs {
+    inherit system;
+    config = { };
+    overlays = [ ];
+  };
 in
 
 pkgs.mkShell {
