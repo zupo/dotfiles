@@ -140,7 +140,8 @@ in
       [[ -f ~/work/dotfiles/.secrets.env ]] && source ~/work/dotfiles/.secrets.env
 
       function nixre {
-        sudo darwin-rebuild switch --flake ~/work/dotfiles#zbook "$@" &&
+        /Applications/Privileges.app/Contents/MacOS/PrivilegesCLI --add &&
+          sudo darwin-rebuild switch --flake ~/work/dotfiles#zbook "$@" &&
           cachix push niteo "$(readlink /run/current-system)"
       }
 

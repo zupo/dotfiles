@@ -75,7 +75,7 @@ $ ln -sv ~/work/dotfiles/vscode ~/Library/Application\ Support/Code/User
    export CACHIX_AUTH_TOKEN="..."
    ```
 
-   `nixre` writes `CACHIX_AUTH_TOKEN` to `~/.config/nix/netrc`, which gives Nix access to the private `niteo.cachix.org` cache. After a successful switch, it pushes the active system closure to that cache using your shell’s token. The token needs write access. If the upload fails, `nixre` returns an error and the new system stays active.
+   `nixre` turns on admin rights through the [Privileges](https://github.com/SAP/macOS-enterprise-privileges) app, which must be installed in `/Applications`. It writes `CACHIX_AUTH_TOKEN` to `~/.config/nix/netrc`, which gives Nix access to the private `niteo.cachix.org` cache. After a successful switch, it pushes the active system closure to that cache using your shell’s token. The token needs write access. If the upload fails, `nixre` returns an error and the new system stays active.
 
 1. `nix-channel`s are implicit and bad, so I remove them and instead use flakes to pin to exact nixpkgs commit hashes:
 
