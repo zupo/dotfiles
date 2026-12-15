@@ -22,7 +22,7 @@ _: {
 
       # Disable generation of .pyc files
       # https://docs.python-guide.org/writing/gotchas/#disabling-bytecode-pyc-files
-      PYTHONDONTWRITEBYTECODE = "0";
+      PYTHONDONTWRITEBYTECODE = "1";
     };
     shellAliases = {
       axel = "axel -a";
