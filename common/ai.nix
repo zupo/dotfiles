@@ -4,7 +4,6 @@
   lib,
   llm-agents,
   niteo-agents,
-  nix-skills,
   pkgs,
   ...
 }:
@@ -18,36 +17,6 @@ let
 
   plugins = {
     hakuto = hakuto.outPath;
-    nix = "${nix-skills}/plugins/nix";
-  };
-
-  # Nixcademy ships only Claude metadata. Keep the skills and MCP config intact.
-  nixManifest = lib.importJSON "${plugins.nix}/.claude-plugin/plugin.json";
-  codexPlugins = plugins // {
-    nix = pkgs.runCommand "nix-skills-${nixManifest.version}" { } ''
-      mkdir -p "$out/.agents/plugins" "$out/.codex-plugin"
-      cp -R ${plugins.nix}/{skills,.mcp.json} "$out/"
-      cat > "$out/.codex-plugin/plugin.json" <<'EOF'
-      ${builtins.toJSON (
-        nixManifest
-        // {
-          skills = "./skills/";
-          mcpServers = "./.mcp.json";
-        }
-      )}
-      EOF
-      cat > "$out/.agents/plugins/marketplace.json" <<'EOF'
-      {
-        "name": "nix",
-        "interface": { "displayName": "Nixcademy" },
-        "plugins": [{
-          "name": "nix",
-          "source": { "source": "local", "path": "." },
-          "category": "Developer Tools"
-        }]
-      }
-      EOF
-    '';
   };
 
   # Personal MCPs can be added here
@@ -104,7 +73,10 @@ let
     // niteo-agents.lib.toCodexMcp pkgs (builtins.removeAttrs personalMcpServers [ "slack" ]);
 in
 {
-  imports = [ ./niteo-skills.nix ];
+  imports = [
+    ./niteo-skills.nix
+    niteo-agents.homeManagerModules.nix-institute
+  ];
 
   # Pin reasoning effort to high. The `effortLevel` setting is ignored on Opus
   # 4.7/4.8 — they ship a "launch-effort pin" that starts at `high` and only
@@ -128,17 +100,10 @@ in
       lib.nameValuePair ".codex/plugins/cache/${name}/${name}/${manifest.version}" {
         inherit source;
       }
-    ) (removeAttrs plugins [ "nix" ])
+    ) plugins
     // {
       ".codex/config.toml".enable = false;
     };
-
-  # Codex skips symlinked version directories and skill files during discovery.
-  home.activation.codexNixSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    cache="${config.home.homeDirectory}/.codex/plugins/cache/nix/nix/${nixManifest.version}"
-    run mkdir -p "$cache"
-    run ${pkgs.rsync}/bin/rsync -rc --chmod=u+w ${codexPlugins.nix}/ "$cache/"
-  '';
 
   programs.claude-code = {
     enable = true;
@@ -226,10 +191,8 @@ in
       marketplaces = lib.mapAttrs (_: source: {
         source_type = "local";
         inherit source;
-      }) codexPlugins;
-      plugins = lib.mapAttrs' (
-        name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }
-      ) codexPlugins;
+      }) plugins;
+      plugins = lib.mapAttrs' (name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }) plugins;
 
       model = "gpt-6.3-astra";
       model_reasoning_effort = "medium";
