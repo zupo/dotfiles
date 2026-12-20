@@ -5,22 +5,22 @@ _: {
   };
 
   # Supply-chain protection: refuse Bun/PyPI/RubyGems packages younger than
-  # 7 days, so freshly-published malicious versions get caught before we install.
+  # 2 days, so freshly-published malicious versions get caught before we install.
   # pip key requires pip 26.1+; uv duration syntax requires uv 0.9.17+;
   # Bundler key requires Bundler 4.0.13+.
   home.file.".bundle/config".text = ''
     ---
-    BUNDLE_COOLDOWN: "7"
+    BUNDLE_COOLDOWN: "2"
   '';
   home.file.".bunfig.toml".text = ''
     [install]
-    minimumReleaseAge = 604800
+    minimumReleaseAge = 172800
   '';
   home.file.".config/uv/uv.toml".text = ''
-    exclude-newer = "7 days"
+    exclude-newer = "2 days"
   '';
   home.file.".config/pip/pip.conf".text = ''
     [install]
-    uploaded-prior-to = P7D
+    uploaded-prior-to = P2D
   '';
 }
