@@ -1,9 +1,11 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
+const allowed = ["local", "thinkstation"];
+
 export default function (pi: ExtensionAPI) {
   pi.on("before_provider_request", (_event, ctx) => {
-    if (ctx.model?.provider !== "thinkstation") {
-      console.error(`Refusing ${ctx.model?.provider}: Pi may only use the ThinkStation.`);
+    if (!allowed.includes(ctx.model?.provider ?? "")) {
+      console.error(`Refusing ${ctx.model?.provider}: Pi may only use self-hosted models.`);
       process.exit(1);
     }
   });

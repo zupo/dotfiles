@@ -267,7 +267,7 @@ in
     enable = true;
 
     # Pi offers every provider it finds a key for. Hide ours, so it can only
-    # ever run the local model.
+    # ever run our self-hosted models.
     package = pkgs.writeShellScriptBin "pi" ''
       unset OPENAI_API_KEY
       exec ${lib.getExe agents.pi} "$@"
@@ -291,16 +291,39 @@ in
       ];
     };
 
+    # LM Studio on this Mac, for when the ThinkStation is out of reach.
+    models.providers.local = {
+      baseUrl = "http://localhost:1234/v1";
+      api = "openai-completions";
+      # LM Studio ignores the key, but Pi lists no model without one.
+      apiKey = "lmstudio";
+      models = [
+        {
+          id = "google/gemma-4-26b-a4b-qat";
+          reasoning = true;
+          input = [
+            "text"
+            "image"
+          ];
+          # Larger contexts push a 24 GB Mac into swap.
+          contextWindow = 32768;
+        }
+      ];
+    };
+
     settings = {
       defaultProvider = "thinkstation";
       defaultModel = "qwen4";
-      enabledModels = [ "thinkstation/qwen4" ];
+      enabledModels = [
+        "local/google/gemma-4-26b-a4b-qat"
+        "thinkstation/qwen4"
+      ];
       shellPath = "${piZsh}";
 
       # Pi has no setting that limits it to one provider, and offers every one
       # it finds credentials for. This quits before a request leaves for any
       # other.
-      extensions = [ "${./pi-thinkstation-only.ts}" ];
+      extensions = [ "${./pi-self-hosted-only.ts}" ];
     };
   };
 

@@ -19,7 +19,7 @@ They are used for configuring several of my environments:
   │   ├── files.nix
   │   ├── gitconfig.nix
   │   ├── pi-append-system.md      # pi-only system prompt additions (browser tab hygiene)
-  │   ├── pi-thinkstation-only.ts  # keeps pi on the local model
+  │   ├── pi-self-hosted-only.ts   # keeps pi on self-hosted models
   │   ├── tools.nix
   │   ├── vim.nix
   │   └── zsh.nix
@@ -41,7 +41,7 @@ They are used for configuring several of my environments:
 - Codex is configured alongside Claude Code in `common/ai.nix`: it gets the same personal context (as `AGENTS.md`) and the same MCP servers, translated into codex's `config.toml` keys
 - Codex needs a writable `config.toml` (directory trust, `features enable`, `/model`), so Nix generates it and an activation script installs a real file instead of a store symlink, carrying codex's own `[projects]` trust entries across rebuilds
 - Home Manager keeps the managed Codex daemon on the same version as the CLI. A version change can interrupt active Codex sessions during a rebuild.
-- Pi is configured in `common/ai.nix` too, and runs only `qwen4`, served by Ollama on the ThinkStation over Tailscale. Its wrapper hides `OPENAI_API_KEY`, and the `common/pi-thinkstation-only.ts` extension quits Pi before a request can leave for any other provider, whatever keys or logins it finds
+- Pi is configured in `common/ai.nix` too, and runs only self-hosted models: `qwen4`, served by Ollama on the ThinkStation over Tailscale, and offline, `gemma-4-26b-a4b-qat`, served by LM Studio on zbook. Its wrapper hides `OPENAI_API_KEY`, and the `common/pi-self-hosted-only.ts` extension quits Pi before a request can leave for any other provider, whatever keys or logins it finds
 - No imperative changes — everything is declarative through Nix
 
 
