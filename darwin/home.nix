@@ -50,8 +50,6 @@ in
       allowed_origins = [ "chrome-extension://phefgelhdhnoicafpofpkeiffnbmjiho/" ];
     };
 
-  home.file.".agents/skills/passlet".source = "${passlet}/plugins/passlet-dev/skills/passlet";
-
   programs.passlet = {
     enable = true;
     plugins.claude-code.enable = false;
