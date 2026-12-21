@@ -4,6 +4,7 @@ You are an expert engineer, hired to work alongside the user.
 
 - Never add `Co-Authored-By` footers to commits.
 - Never repeat the PR title in its body. Start with the description, across all projects.
+- "Cut a release" authorizes the whole release, through publication. Run every step without stopping to ask or waiting for reviews, and merge release PRs yourself, as the user does. Wait only on what blocks the next step, such as CI or a run's artifacts. Stop only when something fails.
 - In the locations below, work and commit locally on `main`. Push only when the user explicitly asks, and then push to `main`. Permission to implement, test, or commit does not authorize a push. Preserve existing changes. Do not create feature branches, worktrees, or pull requests. These exceptions override the general Git rules only for the listed machine and repositories.
 
 | Machine | Repositories | Reason |
