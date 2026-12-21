@@ -114,6 +114,31 @@ in
     )
   '';
 
+  # LanzaNAS drops the connection under heavy write load, so Time Machine
+  # skips caches that rebuild themselves.
+  #
+  # The Dropbox folder is locked and excluding it by path needs Full Disk
+  # Access, so add it by hand: System Settings → General → Time Machine →
+  # Options → + → select Niteo Dropbox in your home folder → Save.
+  home.activation.timeMachineExclusions = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    # tmutil takes seconds per folder, so only mark the ones not yet excluded.
+    excluded=com.apple.metadata:com_apple_backup_excludeItem
+    for path in \
+      "${config.home.homeDirectory}/.bun/install/cache" \
+      "${config.home.homeDirectory}/.cache" \
+      "${config.home.homeDirectory}/Library/Application Support/Claude/Cache.noindex" \
+      "${config.home.homeDirectory}/Library/Application Support/Slack/Cache" \
+      "${config.home.homeDirectory}/Library/Application Support/Slack/Service Worker" \
+      "${config.home.homeDirectory}/go/pkg/mod"
+    do
+      if [ -e "$path" ] && ! /usr/bin/xattr -p $excluded "$path" > /dev/null 2>&1; then
+        /usr/bin/tmutil addexclusion "$path"
+      fi
+    done
+    /usr/bin/find ${config.home.homeDirectory}/work -maxdepth 4 -name .venv -type d -prune \
+      ! -xattrname $excluded -exec /usr/bin/tmutil addexclusion {} +
+  '';
+
   # Additional Darwin-specific zsh configuration
   programs.zsh = {
     sessionVariables = {
