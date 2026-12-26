@@ -102,7 +102,13 @@
   system.defaults.finder.ShowPathbar = true;
   system.defaults.finder.ShowStatusBar = true;
   system.defaults.finder.FXPreferredViewStyle = "clmv";
-  system.defaults.loginwindow.GuestEnabled = true;
+  system.defaults.loginwindow.GuestEnabled = false;
+  # AirPlay Receiver off. Apple's original key is misspelled, newer macOS
+  # keeps the corrected one next to it.
+  system.defaults.CustomUserPreferences."~zupo/Library/Preferences/ByHost/com.apple.controlcenter" = {
+    AirplayReceiverEnabled = false;
+    AirplayRecieverEnabled = false;
+  };
   system.defaults.finder.FXDefaultSearchScope = "SCcf"; # search current folder by default
   system.defaults.NSGlobalDomain.AppleShowScrollBars = "Always";
   system.defaults.NSGlobalDomain.AppleScrollerPagingBehavior = true;
