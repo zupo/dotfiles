@@ -273,48 +273,78 @@ in
       exec ${lib.getExe agents.pi} "$@"
     '';
 
-    models.providers.thinkstation = {
-      baseUrl = "http://thinkstationpgx-0f71.taile9fc7a.ts.net:11434/v1";
-      api = "openai-completions";
-      # Ollama ignores the key, but Pi lists no model without one.
-      apiKey = "ollama";
-      models = [
-        {
-          id = "qwen4";
-          reasoning = true;
-          input = [
-            "text"
-            "image"
-          ];
-          contextWindow = 262144;
-        }
-      ];
-    };
+    models.providers = {
+      # Not named deepseek, which is Pi's built-in provider for DeepSeek's cloud.
+      dgx-deepseek = {
+        baseUrl = "http://dgx1.taile9fc7a.ts.net:11434/v1";
+        api = "openai-completions";
+        # The cluster ignores the key, but Pi lists no model without one.
+        apiKey = "local";
+        compat = {
+          supportsDeveloperRole = false;
+          supportsReasoningEffort = true;
+        };
+        models = [
+          {
+            id = "deepseek-v4.1-flash";
+            reasoning = true;
+            input = [
+              "text"
+              "image"
+            ];
+            # Every client shares the cluster's 1.5M-token context pool, and each
+            # request reserves its full context up front.
+            contextWindow = 262144;
+            maxTokens = 32768;
+            thinkingLevelMap.xhigh = "xhigh";
+          }
+        ];
+      };
 
-    # LM Studio on this Mac, for when the ThinkStation is out of reach.
-    models.providers.local = {
-      baseUrl = "http://localhost:1234/v1";
-      api = "openai-completions";
-      # LM Studio ignores the key, but Pi lists no model without one.
-      apiKey = "lmstudio";
-      models = [
-        {
-          id = "google/gemma-4-26b-a4b-qat";
-          reasoning = true;
-          input = [
-            "text"
-            "image"
-          ];
-          # Larger contexts push a 24 GB Mac into swap.
-          contextWindow = 32768;
-        }
-      ];
+      thinkstation = {
+        baseUrl = "http://thinkstationpgx-0f71.taile9fc7a.ts.net:11434/v1";
+        api = "openai-completions";
+        # Ollama ignores the key, but Pi lists no model without one.
+        apiKey = "ollama";
+        models = [
+          {
+            id = "qwen4";
+            reasoning = true;
+            input = [
+              "text"
+              "image"
+            ];
+            contextWindow = 262144;
+          }
+        ];
+      };
+
+      # LM Studio on this Mac, for when the ThinkStation is out of reach.
+      local = {
+        baseUrl = "http://localhost:1234/v1";
+        api = "openai-completions";
+        # LM Studio ignores the key, but Pi lists no model without one.
+        apiKey = "lmstudio";
+        models = [
+          {
+            id = "google/gemma-4-26b-a4b-qat";
+            reasoning = true;
+            input = [
+              "text"
+              "image"
+            ];
+            # Larger contexts push a 24 GB Mac into swap.
+            contextWindow = 32768;
+          }
+        ];
+      };
     };
 
     settings = {
-      defaultProvider = "thinkstation";
-      defaultModel = "qwen4";
+      defaultProvider = "dgx-deepseek";
+      defaultModel = "deepseek-v4.1-flash";
       enabledModels = [
+        "dgx-deepseek/deepseek-v4.1-flash"
         "local/google/gemma-4-26b-a4b-qat"
         "thinkstation/qwen4"
       ];

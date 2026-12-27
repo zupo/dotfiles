@@ -1,6 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-const allowed = ["local", "thinkstation"];
+const allowed = ["dgx-deepseek", "local", "thinkstation"];
 
 export default function (pi: ExtensionAPI) {
   pi.on("before_provider_request", (_event, ctx) => {
