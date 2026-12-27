@@ -131,7 +131,7 @@ in
       # Prevent auto-starting Remote Control
       remoteControlAtStartup = false;
 
-      model = "claude-opus-5-5";
+      model = "claude-opus-5-6";
 
       # passlet exec drops the Git config the sandbox injects for its proxy, but
       # keeps this variable, which Git reads for the same setting.
