@@ -353,7 +353,10 @@ in
       # Pi has no setting that limits it to one provider, and offers every one
       # it finds credentials for. This quits before a request leaves for any
       # other.
-      extensions = [ "${./pi-self-hosted-only.ts}" ];
+      extensions = [
+        "${./pi-self-hosted-only.ts}"
+        "${./pi-trust-context.ts}"
+      ];
     };
   };
 
@@ -367,6 +370,18 @@ in
     run ${pkgs.python3}/bin/python3 ${./codex-config-merge.py} \
       ${config.home.file.".codex/config.toml".source} \
       ${config.home.homeDirectory}/.codex/config.toml
+  '';
+
+  # Pi trusts a repo that has no `.pi` resources without asking, whatever
+  # `defaultProjectTrust` says, and only a saved decision overrides that. So
+  # distrust everything until `/trust` or `pi --approve` says otherwise. Pi
+  # writes its own decisions to trust.json, so it has to stay a real file.
+  home.activation.piTrust = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    piTrust=${config.home.homeDirectory}/.pi/agent/trust.json
+    if ! ${pkgs.jq}/bin/jq -e '."/" == false' "$piTrust" >/dev/null 2>&1; then
+      piDecisions=$(${pkgs.jq}/bin/jq '."/" = false' "$piTrust" 2>/dev/null || echo '{ "/": false }')
+      run ${pkgs.coreutils}/bin/tee "$piTrust" <<< "$piDecisions" >/dev/null
+    fi
   '';
 
   home.activation.codexDaemon = lib.hm.dag.entryAfter [ "codexConfig" ] ''
