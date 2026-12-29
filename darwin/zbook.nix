@@ -72,7 +72,7 @@
   # make sure firewall is up & running
   networking.applicationFirewall.enable = true;
   networking.applicationFirewall.enableStealthMode = true;
-  networking.applicationFirewall.blockAllIncoming = true;
+  networking.applicationFirewall.blockAllIncoming = false;
 
   # nix-darwin resets PATH to a fixed list on every shell start, which drops
   # the `rex` CLI the Rex terminal injects. Put it back in every interactive
