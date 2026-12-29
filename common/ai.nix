@@ -24,9 +24,9 @@ let
   sharedContext =
     personalContext + niteo-agents.lib.rules.conventions + niteo-agents.lib.rules.tooling;
 
-  plugins = {
-    hakuto = hakuto.outPath;
-  };
+  enabledPlugins = lib.filterAttrs (
+    _: plugin: plugin.enabled or false
+  ) config.programs.codex.settings.plugins;
 
   # Personal MCPs can be added here
   personalMcpServers = {
@@ -93,31 +93,12 @@ in
   # and beats the pin (claude reads process.env.CLAUDE_CODE_EFFORT_LEVEL).
   home.sessionVariables.CLAUDE_CODE_EFFORT_LEVEL = "high";
 
-  home.file =
-    lib.mapAttrs' (
-      name: source:
-      let
-        manifest = builtins.fromJSON (
-          builtins.readFile (
-            if builtins.pathExists "${source}/plugin.json" then
-              "${source}/plugin.json"
-            else
-              "${source}/.codex-plugin/plugin.json"
-          )
-        );
-      in
-      lib.nameValuePair ".codex/plugins/cache/${name}/${name}/${manifest.version}" {
-        inherit source;
-      }
-    ) plugins
-    // {
-      ".codex/config.toml".enable = false;
-    };
+  home.file.".codex/config.toml".enable = false;
 
   programs.claude-code = {
     enable = true;
     package = agents.claude-code;
-    inherit plugins;
+    plugins.hakuto = hakuto.outPath;
 
     # Get team MCPs from teamniteo/agents, plus personal ones
     inherit mcpServers;
@@ -197,11 +178,11 @@ in
     package = agents.codex;
 
     settings = {
-      marketplaces = lib.mapAttrs (_: source: {
+      marketplaces.hakuto = {
         source_type = "local";
-        inherit source;
-      }) plugins;
-      plugins = lib.mapAttrs' (name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }) plugins;
+        source = hakuto.outPath;
+      };
+      plugins."hakuto@hakuto".enabled = true;
 
       model = "gpt-6.3-astra";
       model_reasoning_effort = "medium";
@@ -370,6 +351,11 @@ in
     run ${pkgs.python3}/bin/python3 ${./codex-config-merge.py} \
       ${config.home.file.".codex/config.toml".source} \
       ${config.home.homeDirectory}/.codex/config.toml
+
+    # Codex skips symlinked plugin directories and skill files.
+    ${lib.concatMapStringsSep "\n" (
+      name: "run ${agents.codex}/bin/codex plugin add ${lib.escapeShellArg name}"
+    ) (builtins.attrNames enabledPlugins)}
   '';
 
   # Pi trusts a repo that has no `.pi` resources without asking, whatever
