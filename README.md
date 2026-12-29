@@ -20,6 +20,7 @@ They are used for configuring several of my environments:
   │   ├── gitconfig.nix
   │   ├── pi-append-system.md      # pi-only system prompt additions (browser tab hygiene)
   │   ├── pi-self-hosted-only.ts   # keeps pi on self-hosted models
+  │   ├── pi-trust-context.ts      # drops project AGENTS.md/CLAUDE.md unless the repo is trusted
   │   ├── tools.nix
   │   ├── vim.nix
   │   └── zsh.nix
@@ -41,7 +42,7 @@ They are used for configuring several of my environments:
 - Codex is configured alongside Claude Code in `common/ai.nix`: it gets the same personal context (as `AGENTS.md`) and the same MCP servers, translated into codex's `config.toml` keys
 - Codex needs a writable `config.toml` (directory trust, `features enable`, `/model`), so Nix generates it and an activation script installs a real file instead of a store symlink, carrying codex's own `[projects]` trust entries across rebuilds
 - Home Manager keeps the managed Codex daemon on the same version as the CLI. A version change can interrupt active Codex sessions during a rebuild.
-- Pi is configured in `common/ai.nix` too, and runs only self-hosted models: by default `deepseek-v4.1-flash`, served by the dgx1/dgx2 cluster over Tailscale, then `qwen4`, served by Ollama on the ThinkStation, and offline, `gemma-4-26b-a4b-qat`, served by LM Studio on zbook. Its wrapper hides `OPENAI_API_KEY`, and the `common/pi-self-hosted-only.ts` extension quits Pi before a request can leave for any other provider, whatever keys or logins it finds
+- Pi is configured in `common/ai.nix` too, and runs only self-hosted models: by default `deepseek-v4.1-flash`, served by the dgx1/dgx2 cluster over Tailscale, then `qwen4`, served by Ollama on the ThinkStation, and offline, `gemma-4-26b-a4b-qat`, served by LM Studio on zbook. Its wrapper hides `OPENAI_API_KEY`, and the `common/pi-self-hosted-only.ts` extension quits Pi before a request can leave for any other provider, whatever keys or logins it finds. Pi distrusts every repo until `/trust` or `pi --approve` says otherwise: a rebuild saves a "do not trust" decision for `/` in `~/.pi/agent/trust.json`, and `common/pi-trust-context.ts` keeps an untrusted repo's `AGENTS.md`, `CLAUDE.md` and `AGENTS.override.md`, and those of its parent directories, out of the system prompt. This is not a sandbox: Pi can still read those files and run any command, so open a repo you really don't trust in a container or VM
 - No imperative changes — everything is declarative through Nix
 
 
