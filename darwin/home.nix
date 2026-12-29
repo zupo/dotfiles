@@ -53,9 +53,16 @@ in
   programs.passlet = {
     enable = true;
     plugins.claude-code.enable = true;
-    plugins.codex.enable = true;
     service.sshAgentSocket = "/Users/zupo/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh";
     service.tailscale = true;
+  };
+
+  programs.codex.settings = {
+    marketplaces.passlet = {
+      source_type = "local";
+      source = passlet.outPath;
+    };
+    plugins."passlet-dev@passlet".enabled = true;
   };
 
   launchd.agents = {

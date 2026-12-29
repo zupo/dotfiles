@@ -24,9 +24,9 @@ let
   sharedContext =
     personalContext + niteo-agents.lib.rules.conventions + niteo-agents.lib.rules.tooling;
 
-  plugins = {
-    hakuto = hakuto.outPath;
-  };
+  enabledPlugins = lib.filterAttrs (
+    _: plugin: plugin.enabled or false
+  ) config.programs.codex.settings.plugins;
 
   # Personal MCPs can be added here
   personalMcpServers = {
@@ -85,6 +85,7 @@ in
   imports = [
     ./niteo-skills.nix
     niteo-agents.homeManagerModules.nix-institute
+    niteo-agents.homeManagerModules.pi-security
   ];
 
   # Pin reasoning effort to high. The `effortLevel` setting is ignored on Opus
@@ -93,31 +94,12 @@ in
   # and beats the pin (claude reads process.env.CLAUDE_CODE_EFFORT_LEVEL).
   home.sessionVariables.CLAUDE_CODE_EFFORT_LEVEL = "high";
 
-  home.file =
-    lib.mapAttrs' (
-      name: source:
-      let
-        manifest = builtins.fromJSON (
-          builtins.readFile (
-            if builtins.pathExists "${source}/plugin.json" then
-              "${source}/plugin.json"
-            else
-              "${source}/.codex-plugin/plugin.json"
-          )
-        );
-      in
-      lib.nameValuePair ".codex/plugins/cache/${name}/${name}/${manifest.version}" {
-        inherit source;
-      }
-    ) plugins
-    // {
-      ".codex/config.toml".enable = false;
-    };
+  home.file.".codex/config.toml".enable = false;
 
   programs.claude-code = {
     enable = true;
     package = agents.claude-code;
-    inherit plugins;
+    plugins.hakuto = hakuto.outPath;
 
     # Get team MCPs from teamniteo/agents, plus personal ones
     inherit mcpServers;
@@ -197,11 +179,11 @@ in
     package = agents.codex;
 
     settings = {
-      marketplaces = lib.mapAttrs (_: source: {
+      marketplaces.hakuto = {
         source_type = "local";
-        inherit source;
-      }) plugins;
-      plugins = lib.mapAttrs' (name: _: lib.nameValuePair "${name}@${name}" { enabled = true; }) plugins;
+        source = hakuto.outPath;
+      };
+      plugins."hakuto@hakuto".enabled = true;
 
       model = "gpt-6.3-astra";
       model_reasoning_effort = "medium";
@@ -353,10 +335,7 @@ in
       # Pi has no setting that limits it to one provider, and offers every one
       # it finds credentials for. This quits before a request leaves for any
       # other.
-      extensions = [
-        "${./pi-self-hosted-only.ts}"
-        "${./pi-trust-context.ts}"
-      ];
+      extensions = [ "${./pi-self-hosted-only.ts}" ];
     };
   };
 
@@ -370,18 +349,11 @@ in
     run ${pkgs.python3}/bin/python3 ${./codex-config-merge.py} \
       ${config.home.file.".codex/config.toml".source} \
       ${config.home.homeDirectory}/.codex/config.toml
-  '';
 
-  # Pi trusts a repo that has no `.pi` resources without asking, whatever
-  # `defaultProjectTrust` says, and only a saved decision overrides that. So
-  # distrust everything until `/trust` or `pi --approve` says otherwise. Pi
-  # writes its own decisions to trust.json, so it has to stay a real file.
-  home.activation.piTrust = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    piTrust=${config.home.homeDirectory}/.pi/agent/trust.json
-    if ! ${pkgs.jq}/bin/jq -e '."/" == false' "$piTrust" >/dev/null 2>&1; then
-      piDecisions=$(${pkgs.jq}/bin/jq '."/" = false' "$piTrust" 2>/dev/null || echo '{ "/": false }')
-      run ${pkgs.coreutils}/bin/tee "$piTrust" <<< "$piDecisions" >/dev/null
-    fi
+    # Codex skips symlinked plugin directories and skill files.
+    ${lib.concatMapStringsSep "\n" (
+      name: "run ${agents.codex}/bin/codex plugin add ${lib.escapeShellArg name}"
+    ) (builtins.attrNames enabledPlugins)}
   '';
 
   home.activation.codexDaemon = lib.hm.dag.entryAfter [ "codexConfig" ] ''
