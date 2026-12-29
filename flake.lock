@@ -113,11 +113,11 @@
         "nix-skills": "nix-skills"
       },
       "locked": {
-        "lastModified": 1797893633,
-        "narHash": "sha256-W3NmjkkICOTSkJfBOX7bs63TIsxRmzIDBdH4atronTw=",
+        "lastModified": 1798574407,
+        "narHash": "sha256-DfXPTYgQYCujK9EJN8QYbhhrFplr/vN/pmbmKXSiHMo=",
         "owner": "teamniteo",
         "repo": "agents",
-        "rev": "babeafddefb177d987cdbb0b0393790c2a74ef68",
+        "rev": "418c8fce952288accbfc83f65cc8b8d0596078ba",
         "type": "github"
       },
       "original": {

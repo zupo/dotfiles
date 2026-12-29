@@ -85,6 +85,7 @@ in
   imports = [
     ./niteo-skills.nix
     niteo-agents.homeManagerModules.nix-institute
+    niteo-agents.homeManagerModules.pi-security
   ];
 
   # Pin reasoning effort to high. The `effortLevel` setting is ignored on Opus
@@ -334,10 +335,7 @@ in
       # Pi has no setting that limits it to one provider, and offers every one
       # it finds credentials for. This quits before a request leaves for any
       # other.
-      extensions = [
-        "${./pi-self-hosted-only.ts}"
-        "${./pi-trust-context.ts}"
-      ];
+      extensions = [ "${./pi-self-hosted-only.ts}" ];
     };
   };
 
@@ -356,18 +354,6 @@ in
     ${lib.concatMapStringsSep "\n" (
       name: "run ${agents.codex}/bin/codex plugin add ${lib.escapeShellArg name}"
     ) (builtins.attrNames enabledPlugins)}
-  '';
-
-  # Pi trusts a repo that has no `.pi` resources without asking, whatever
-  # `defaultProjectTrust` says, and only a saved decision overrides that. So
-  # distrust everything until `/trust` or `pi --approve` says otherwise. Pi
-  # writes its own decisions to trust.json, so it has to stay a real file.
-  home.activation.piTrust = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    piTrust=${config.home.homeDirectory}/.pi/agent/trust.json
-    if ! ${pkgs.jq}/bin/jq -e '."/" == false' "$piTrust" >/dev/null 2>&1; then
-      piDecisions=$(${pkgs.jq}/bin/jq '."/" = false' "$piTrust" 2>/dev/null || echo '{ "/": false }')
-      run ${pkgs.coreutils}/bin/tee "$piTrust" <<< "$piDecisions" >/dev/null
-    fi
   '';
 
   home.activation.codexDaemon = lib.hm.dag.entryAfter [ "codexConfig" ] ''
