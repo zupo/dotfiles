@@ -1,6 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-const allowed = ["dgx-deepseek", "local", "thinkstation"];
+// `strands` serves only a classifier model, not chat, and stays on the tailnet.
+const allowed = ["dgx-deepseek", "local", "thinkstation", "strands"];
 
 export default function (pi: ExtensionAPI) {
   pi.on("before_provider_request", (_event, ctx) => {

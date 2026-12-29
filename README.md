@@ -19,6 +19,7 @@ They are used for configuring several of my environments:
   │   ├── files.nix
   │   ├── gitconfig.nix
   │   ├── pi-append-system.md      # pi-only system prompt additions (browser tab hygiene)
+  │   ├── pi-risk-content.ts       # flags prompt injection in tool output with the local classifier
   │   ├── pi-self-hosted-only.ts   # keeps pi on self-hosted models
   │   ├── pi-trust-context.ts      # drops project AGENTS.md/CLAUDE.md unless the repo is trusted
   │   ├── tools.nix
@@ -43,6 +44,7 @@ They are used for configuring several of my environments:
 - Codex needs a writable `config.toml` (directory trust, `features enable`, `/model`), so Nix generates it and an activation script installs a real file instead of a store symlink, carrying codex's own `[projects]` trust entries across rebuilds
 - Home Manager keeps the managed Codex daemon on the same version as the CLI. A version change can interrupt active Codex sessions during a rebuild.
 - Pi is configured in `common/ai.nix` too, and runs only self-hosted models: by default `deepseek-v4.1-flash`, served by the dgx1/dgx2 cluster over Tailscale, then `qwen4`, served by Ollama on the ThinkStation, and offline, `gemma-4-26b-a4b-qat`, served by LM Studio on zbook. Its wrapper hides `OPENAI_API_KEY`, and the `common/pi-self-hosted-only.ts` extension quits Pi before a request can leave for any other provider, whatever keys or logins it finds. Pi distrusts every repo until `/trust` or `pi --approve` says otherwise: a rebuild saves a "do not trust" decision for `/` in `~/.pi/agent/trust.json`, and `common/pi-trust-context.ts` keeps an untrusted repo's `AGENTS.md`, `CLAUDE.md` and `AGENTS.override.md`, and those of its parent directories, out of the system prompt. This is not a sandbox: Pi can still read those files and run any command, so open a repo you really don't trust in a container or VM
+- Pi's permission prompts and tool output use a local Strands Decider classifier on the ThinkStation (`strands` provider, port 11438, tailnet only). `pi-permission-system` protects `.env` files, SSH and cloud credentials, Pi credentials and session logs with path denies, asks before touching paths outside the repo, and sends every bash command to the `pi-permission-classifier` quick judge, which allows, denies or defers to a human. Path and external-directory asks always reach a human. `common/pi-risk-content.ts` scans every tool result with the same classifier and prepends a warning when it looks like a prompt injection, so pasted emails, browser pages and repo files get a second signal before the chat model acts on them. The warning is advisory and scan failures leave output unchanged, so this is not a sandbox. The extension configs are read-only store links: edit `common/ai.nix` and rebuild instead of using `/permission-model`.
 - No imperative changes — everything is declarative through Nix
 
 

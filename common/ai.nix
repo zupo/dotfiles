@@ -112,6 +112,49 @@ in
     ) plugins
     // {
       ".codex/config.toml".enable = false;
+
+      # Pi permission rules. Project-level configs load only in trusted repos.
+      # Bash asks go to the local System One judge. Path and external-directory
+      # asks still reach a human, because the quick judge never allows them.
+      ".pi/agent/extensions/pi-permission-system/config.json".text = builtins.toJSON {
+        authorizerChain = [ "permission-judge" ];
+        permission = {
+          "*" = "allow";
+          path = {
+            "*" = "allow";
+            "*.env" = "deny";
+            "*.env.*" = "deny";
+            "*.env.example" = "allow";
+            "~/.ssh" = "deny";
+            "~/.ssh/*" = "deny";
+            "~/.gnupg/*" = "deny";
+            "~/.aws/*" = "deny";
+            "~/.pi/agent/auth.json" = "deny";
+            "~/.pi/agent/models.json" = "deny";
+            "~/.pi/agent/trust.json" = "deny";
+            "~/.pi/agent/sessions/*" = "deny";
+            "~/.pi/agent/extensions/pi-permission-system/logs/*" = "deny";
+          };
+          external_directory = "ask";
+          bash = {
+            "*" = "ask";
+          };
+        };
+      };
+
+      # The quick judge reads this config on every ask. /permission-model cannot
+      # edit a store symlink, so change it here and rebuild.
+      ".pi/agent/extensions/pi-permission-classifier/config.json".text = builtins.toJSON {
+        mode = "quick";
+        quickJudge = {
+          provider = "strands";
+          model = "strands-decider-26B-A4B-gemma4-v2-2611";
+          verdicts = "allow-deny-defer";
+          onError = "defer";
+          guidance = true;
+          timeoutMs = 5000;
+        };
+      };
     };
 
   programs.claude-code = {
@@ -266,6 +309,10 @@ in
   programs.pi-coding-agent = {
     enable = true;
 
+    # npm packages declared in settings.packages need npm on the wrapped
+    # binary's PATH so Pi can fetch them at start.
+    extraPackages = [ pkgs.nodejs ];
+
     # Pi offers every provider it finds a key for. Hide ours, so it can only
     # ever run our self-hosted models.
     package = pkgs.writeShellScriptBin "pi" ''
@@ -338,6 +385,24 @@ in
           }
         ];
       };
+
+      # Strands Decider on the ThinkStation, a local System One classifier for
+      # permission asks and untrusted tool output, so classification data stays
+      # on the tailnet.
+      strands = {
+        baseUrl = "http://thinkstationpgx-0f71.taile9fc7a.ts.net:11438/v1";
+        # Strands Decider ignores the key, but Pi lists no model without one.
+        apiKey = "local";
+        models = [
+          {
+            type = "classifier";
+            id = "strands-decider-26B-A4B-gemma4-v2-2611";
+            api = "typesafe-system-one";
+            input = [ "text" ];
+            contextWindow = 32768;
+          }
+        ];
+      };
     };
 
     settings = {
@@ -349,6 +414,13 @@ in
         "thinkstation/qwen4"
       ];
       shellPath = "${piZsh}";
+      packages = [
+        "npm:@evcraddock/pi-apple-mail"
+        # The classifier registers before the permission system so its
+        # authorizer link is ready at session start.
+        "npm:pi-permission-classifier@0.7.2"
+        "npm:@gotgenes/pi-permission-system@58.1.1"
+      ];
 
       # Pi has no setting that limits it to one provider, and offers every one
       # it finds credentials for. This quits before a request leaves for any
@@ -356,6 +428,7 @@ in
       extensions = [
         "${./pi-self-hosted-only.ts}"
         "${./pi-trust-context.ts}"
+        "${./pi-risk-content.ts}"
       ];
     };
   };
