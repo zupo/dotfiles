@@ -216,9 +216,12 @@ in
       # MikroTik RouterOS/SwOS devices (see ~/work/house/network) will never
       # speak a post-quantum key exchange, so silence OpenSSH 10's noisy
       # "store now, decrypt later" warning for them. Real servers still warn.
-      "router wifi_*" = {
+      "chariot cobain dylan mercury router wifi_*" = {
         PubkeyAcceptedAlgorithms = "+ssh-rsa";
         WarnWeakCrypto = "no";
+      };
+      "chariot cobain dylan mercury wifi_frcada" = {
+        ProxyJump = "exit-si-zupo";
       };
       "localhost" = {
         StrictHostKeyChecking = "no";
@@ -238,12 +241,6 @@ in
       };
       "tailes" = {
         HostName = "tailes";
-        IdentityAgent = "SSH_AUTH_SOCK";
-        IdentityFile = "~/.ssh/id_rsa";
-        IdentitiesOnly = true;
-      };
-      "tailsi" = {
-        HostName = "tailsi";
         IdentityAgent = "SSH_AUTH_SOCK";
         IdentityFile = "~/.ssh/id_rsa";
         IdentitiesOnly = true;
